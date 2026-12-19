@@ -6,14 +6,17 @@ const NEG = 0.33;
 const LETTERS = ['A', 'B', 'C', 'D'];
 const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-const OmrTestPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
-  const [count, setCount] = useState(50);
-  const [started, setStarted] = useState(false);
+export interface OmrPreset { title: string; questions: QuizQuestion[]; durationMinutes?: number; negativeMarking?: number; }
+interface OmrProps { onBack: () => void; preset?: OmrPreset; onComplete?: (score: number, total: number, stats: any, questions: QuizQuestion[], answers: UserAnswers) => void; }
+const OmrTestPage: React.FC<OmrProps> = ({ onBack, preset, onComplete }) => {
+  const neg = preset?.negativeMarking ?? NEG;
+  const [count, setCount] = useState(preset?.questions.length ?? 50);
+  const [started, setStarted] = useState(!!preset);
   const [loading, setLoading] = useState(false);
-  const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [questions, setQuestions] = useState<QuizQuestion[]>(preset?.questions ?? []);
   const [answers, setAnswers] = useState<UserAnswers>({});
   const [current, setCurrent] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(preset ? (preset.durationMinutes ?? Math.round(preset.questions.length * 0.75)) * 60 : 0);
   const [submitted, setSubmitted] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const qRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -44,7 +47,7 @@ const OmrTestPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const correctIdx = (q: QuizQuestion) => { const c = Number(q.correctAnswerIndex); return (c === 0 ? 1 : c) - 1; };
   let correct = 0, wrong = 0;
   questions.forEach((q, i) => { if (answers[i] !== undefined) answers[i] === correctIdx(q) ? correct++ : wrong++; });
-  const score = parseFloat((correct - wrong * NEG).toFixed(2));
+  const score = parseFloat((correct - wrong * neg).toFixed(2));
   const attempted = Object.keys(answers).length;
 
   if (!started) return (
@@ -52,7 +55,7 @@ const OmrTestPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       <h1 className="text-3xl font-black">⭕ OMR-Style Exam Practice</h1>
       <p className="font-bold text-slate-600 dark:text-slate-300">OMR ഷീറ്റ് പരിശീലനം — യഥാർത്ഥ PSC പരീക്ഷ പോലെ A–D ബബിളുകൾ നിറച്ച് പരിശീലിക്കൂ.</p>
       <ul className="space-y-2 font-semibold text-sm">
-        <li>• ഓരോ ശരി ഉത്തരത്തിനും +1 മാർക്ക്, തെറ്റിന് −{NEG} (negative marking — notification-ൽ exact rule പരിശോധിക്കുക)</li>
+        <li>• ഓരോ ശരി ഉത്തരത്തിനും +1 മാർക്ക്, തെറ്റിന് −{neg} (negative marking — notification-ൽ exact rule പരിശോധിക്കുക)</li>
         <li>• സമയം: 100 ചോദ്യത്തിന് 75 മിനിറ്റ് എന്ന PSC വേഗത</li>
         <li>• ബബിൾ വീണ്ടും അമർത്തിയാൽ ഉത്തരം മായ്ക്കാം; ഒഴിവാക്കിയ ചോദ്യത്തിന് മാർക്ക് കുറയില്ല</li>
       </ul>
@@ -69,18 +72,20 @@ const OmrTestPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   return (
     <div className="space-y-4">
       <div className="sticky top-0 z-20 bg-[#0a1a2f] text-white rounded-2xl px-5 py-3 flex flex-wrap gap-3 items-center justify-between shadow-lg">
-        <span className="font-black">⭕ OMR Exam • {attempted}/{questions.length} bubbled</span>
+        <span className="font-black">⭕ {preset?.title || 'OMR Exam'} • {attempted}/{questions.length} bubbled</span>
         <span className={`font-black text-xl ${timeLeft < 300 && !submitted ? 'text-red-400' : 'text-amber-400'}`}>⏱ {fmt(timeLeft)}</span>
         {!submitted
           ? <button onClick={() => setConfirm(true)} className="bg-amber-500 font-black px-5 py-2 rounded-xl">Submit</button>
           : <button onClick={onBack} className="bg-teal-600 font-black px-5 py-2 rounded-xl">← Dashboard</button>}
       </div>
-      <p className="text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">Negative marking: തെറ്റായ ഉത്തരത്തിന് −{NEG} മാർക്ക്. ഉറപ്പില്ലെങ്കിൽ ഒഴിവാക്കുന്നതാണ് നല്ലത്.</p>
+      <p className="text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">Negative marking: തെറ്റായ ഉത്തരത്തിന് −{neg} മാർക്ക്. ഉറപ്പില്ലെങ്കിൽ ഒഴിവാക്കുന്നതാണ് നല്ലത്.</p>
       {submitted && (
         <div className="bg-white dark:bg-slate-900 border rounded-3xl p-6 text-center space-y-2">
           <p className="text-4xl font-black">{score} / {questions.length}</p>
           <p className="font-bold">✅ Correct {correct} • ❌ Wrong {wrong} • ⏭ Skipped {questions.length - correct - wrong}</p>
-          <button onClick={() => setStarted(false)} className="bg-indigo-600 text-white font-black px-6 py-3 rounded-xl">New OMR Exam</button>
+          {onComplete
+            ? <button onClick={() => onComplete(score, questions.length, { correct, wrong, skipped: questions.length - correct - wrong }, questions, answers)} className="bg-indigo-600 text-white font-black px-6 py-3 rounded-xl">View Result →</button>
+            : <button onClick={() => setStarted(false)} className="bg-indigo-600 text-white font-black px-6 py-3 rounded-xl">New OMR Exam</button>}
         </div>
       )}
       {confirm && (
