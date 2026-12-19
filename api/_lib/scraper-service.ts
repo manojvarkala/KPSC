@@ -5,7 +5,7 @@ import { supabase, upsertSupabaseData, fetchAllSupabaseData } from './supabase-s
 import { smartParseOptions } from './utils.js';
 
 declare var process: any;
-const AFFILIATE_TAG = 'tag=malayalambooks-21';
+const AFFILIATE_TAG = 'tag=httpcodingonl-21';
 
 function getAi() {
     const key = process.env.API_KEY || process.env.GOOGLE_API_KEY;
@@ -837,7 +837,7 @@ export async function runBookScraper() {
                 id: it.asin ? createNumericHash(it.asin) : createNumericHash(it.title),
                 title: it.title, author: it.author, 
                 imageUrl: it.asin ? `https://images-na.ssl-images-amazon.com/images/P/${it.asin.toUpperCase()}.01._SCLZZZZZZZ_SX400_.jpg` : "", 
-                amazonLink: it.amazonLink + (it.amazonLink.includes('?') ? '&' : '?') + AFFILIATE_TAG 
+                amazonLink: (() => { const clean = it.amazonLink.replace(/([?&])tag=[^&]*&?/i, '$1').replace(/[?&]$/, ''); return clean + (clean.includes('?') ? '&' : '?') + AFFILIATE_TAG; })() 
             }));
             await upsertSupabaseData('bookstore', finalItems);
             const rowsToUpsert = finalItems.map((it: any) => ({
