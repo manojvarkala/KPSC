@@ -7,6 +7,7 @@ import { ClockIcon } from './icons/ClockIcon';
 import { ChevronLeftIcon } from './icons/ChevronLeftIcon';
 import { ChevronRightIcon } from './icons/ChevronRightIcon';
 import { useTranslation } from '../contexts/LanguageContext';
+import OmrTestPage from './pages/OmrTestPage';
 
 interface TestPageProps {
   activeTest: ActiveTest;
@@ -28,6 +29,7 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
   // 1 minute per question for practice (50 Q = 50 min); mocks use their listed duration.
   const [timeLeft, setTimeLeft] = useState((activeTest.durationMinutes ?? activeTest.questionsCount) * 60); 
   const [questionTimeLeft, setQuestionTimeLeft] = useState(QUESTION_TIME_LIMIT);
+  const [mode, setMode] = useState<'normal' | 'omr' | null>(null); // every exam: choose model first
 
   const isFullMock = activeTest.questionsCount >= 100;
   const isLast = currentIndex === questions.length - 1;
@@ -64,6 +66,7 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
   }, [questions, answers, onTestComplete, activeTest]);
 
   useEffect(() => {
+    if (mode !== 'normal') return;
     const timer = setInterval(() => {
       setTimeLeft(prev => {
         if (prev <= 1) { clearInterval(timer); handleSubmit(); return 0; }
@@ -71,10 +74,10 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [handleSubmit]);
+  }, [handleSubmit, mode]);
 
   useEffect(() => {
-    if (loading || questions.length === 0 || isSubmitModalOpen || isFullMock) return;
+    if (mode !== 'normal' || loading || questions.length === 0 || isSubmitModalOpen || isFullMock) return;
     const qTimer = setInterval(() => {
         setQuestionTimeLeft(prev => {
             if (prev <= 1) {
@@ -85,7 +88,7 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
         });
     }, 1000);
     return () => clearInterval(qTimer);
-  }, [currentIndex, questions.length, loading, isSubmitModalOpen, isFullMock]);
+  }, [currentIndex, questions.length, loading, isSubmitModalOpen, isFullMock, mode]);
 
   useEffect(() => {
     setQuestionTimeLeft(QUESTION_TIME_LIMIT);
@@ -100,6 +103,30 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
   }, [activeTest]);
 
   const selectOption = (idx: number) => setAnswers(prev => ({...prev, [currentIndex]: idx}));
+
+  if (!mode) return (
+    <div className="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border p-8 space-y-5">
+      <h1 className="text-2xl md:text-3xl font-black dark:text-white">{activeTest.title}</h1>
+      <p className="font-bold text-slate-600 dark:text-slate-300">{activeTest.questionsCount} ചോദ്യങ്ങൾ • {activeTest.durationMinutes ?? activeTest.questionsCount} മിനിറ്റ് • Negative marking −{activeTest.negativeMarking ?? 0.33}</p>
+      <p className="font-black">പരീക്ഷാ മോഡൽ തിരഞ്ഞെടുക്കുക / Choose exam model:</p>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <button onClick={() => setMode('normal')} className="text-left border-2 border-indigo-200 hover:border-indigo-600 rounded-3xl p-6 space-y-2 transition">
+          <p className="text-4xl">📝</p><p className="font-black text-xl">Normal Mode</p>
+          <p className="font-semibold text-sm text-slate-600 dark:text-slate-300">ഒരു ചോദ്യം വീതം, ഓപ്ഷൻ ക്ലിക്ക് ചെയ്ത് ഉത്തരം നൽകുന്ന സാധാരണ രീതി.</p>
+        </button>
+        <button onClick={() => setMode('omr')} className="text-left border-2 border-amber-300 hover:border-amber-500 rounded-3xl p-6 space-y-2 transition">
+          <p className="text-4xl">⭕</p><p className="font-black text-xl">OMR Mode</p>
+          <p className="font-semibold text-sm text-slate-600 dark:text-slate-300">യഥാർത്ഥ PSC പരീക്ഷ പോലെ OMR ഷീറ്റിൽ A–D ബബിളുകൾ നിറയ്ക്കുന്ന രീതി. അതേ ചോദ്യങ്ങൾ തന്നെ.</p>
+        </button>
+      </div>
+      <button onClick={onBack} className="w-full font-black py-2 text-slate-500">← Back</button>
+    </div>
+  );
+
+  if (mode === 'omr' && !loading && questions.length) return (
+    <OmrTestPage onBack={onBack} onComplete={onTestComplete}
+      preset={{ title: activeTest.title, questions, durationMinutes: activeTest.durationMinutes ?? (isFullMock ? 90 : activeTest.questionsCount), negativeMarking: activeTest.negativeMarking }} />
+  );
 
   if (loading) return (
     <div className="h-[80vh] flex flex-col items-center justify-center p-6 space-y-8 animate-fade-in">
