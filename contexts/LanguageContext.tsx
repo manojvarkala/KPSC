@@ -35,7 +35,9 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     
     if (!text) {
       console.warn(`Translation key not found: ${key}`);
-      return key; // Return the key itself as a fallback
+      // Never leak the raw key (e.g. dashboard.examCategories.Engineering) into the UI:
+      const last = key.split('.').pop() || key;
+      return last.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
     }
 
     if (options) {
