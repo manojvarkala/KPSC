@@ -48,7 +48,6 @@ const App: React.FC = () => {
   const [externalUrl, setExternalUrl] = useState<string | null>(null);
   const [settings, setSettings] = useState<any>({ subscription_model_active: 'true', free_pro_mode: 'false' });
   const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatus>('free');
-  const [hitCount, setHitCount] = useState<number>(12345);
   const { theme } = useTheme();
 
   const isInitialized = useRef(false);
@@ -62,12 +61,6 @@ const App: React.FC = () => {
               if (s) setSettings(s);
               if (eRes && eRes.exams && eRes.exams.length > 0) setAllExams(eRes.exams);
               
-              // Increment hit counter
-              const hitRes = await fetch('/api/hitcounter');
-              if (hitRes.ok) {
-                  const data = await hitRes.json();
-                  setHitCount(data.count);
-              }
           } catch (e) { console.error(e); }
       };
       initData();
@@ -101,14 +94,18 @@ const App: React.FC = () => {
     setActiveStudyTopic(null);
 
     if (pageName === 'exam_details' && parts[1]) {
-        const found = allExams.find(e => String(e.id).toLowerCase() === parts[1].toLowerCase());
+        const wanted = decodeURIComponent(parts[1]).toLowerCase();
+        // API list may omit an exam (e.g. ldc_lgs) — fall back to bundled data
+        // instead of leaving the page stuck on "Finding Exam Data...".
+        const found = allExams.find(e => String(e.id).toLowerCase() === wanted)
+          || EXAMS_DATA.find(e => String(e.id).toLowerCase() === wanted);
         if (found) setSelectedExam(found);
     }
 
     if (pageName === 'test') {
         if (parts[1] === 'mock' && parts[2]) {
             const mt = MOCK_TESTS_DATA.find(m => String(m.id) === String(parts[2]));
-            if (mt) setActiveTest({ title: mt.title.ml, questionsCount: mt.questionsCount, subject: 'mixed', topic: 'mixed', negativeMarking: mt.negativeMarking });
+            if (mt) setActiveTest({ title: mt.title.ml, questionsCount: mt.questionsCount, subject: 'mixed', topic: 'mixed', negativeMarking: mt.negativeMarking, durationMinutes: mt.duration });
         } else if (parts[1] && parts[2] && parts[3]) {
             setActiveTest({ subject: decodeURIComponent(parts[1]), topic: decodeURIComponent(parts[2]), questionsCount: parseInt(parts[3]) || 20, title: parts[4] ? decodeURIComponent(parts[4]) : decodeURIComponent(parts[2]) });
         }
@@ -128,6 +125,22 @@ const App: React.FC = () => {
         return () => window.removeEventListener('hashchange', syncStateFromHash);
     }
   }, [syncStateFromHash, isAppLoading]);
+
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      dashboard: 'കേരള PSC ഗുരു | Kerala PSC Guru — Mock Tests & Practice',
+      bookstore: 'Bookstore | Kerala PSC Guru', mock_test_home: 'Mock Tests | Kerala PSC Guru',
+      quiz_home: 'Practice Exams | Kerala PSC Guru', exam_calendar: 'Exam Calendar | Kerala PSC Guru',
+      current_affairs: 'Current Affairs | Kerala PSC Guru', gk: 'General Knowledge | Kerala PSC Guru',
+      flash_cards: 'Flash Cards | Kerala PSC Guru', previous_papers: 'Previous Papers | Kerala PSC Guru',
+      psc_live_updates: 'PSC Live Updates | Kerala PSC Guru', about: 'About | Kerala PSC Guru',
+      privacy: 'Privacy Policy | Kerala PSC Guru', terms: 'Terms | Kerala PSC Guru',
+    };
+    document.title = selectedExam ? `${selectedExam.title.en} | Kerala PSC Guru` : (titles[currentPage] || 'കേരള PSC ഗുരു | Kerala PSC Guru');
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'description'); document.head.appendChild(meta); }
+    meta.setAttribute('content', 'Free Kerala PSC mock tests, practice exams, study notes, daily quiz and exam calendar for LDC, LGS, Police Constable, Secretariat Assistant and more.');
+  }, [currentPage, selectedExam]);
 
   useEffect(() => {
     const determineStatus = async () => {
@@ -175,7 +188,7 @@ const App: React.FC = () => {
         {(() => {
           switch(currentPage) {
             case 'admin_panel': return <AdminPage onBack={() => handleNavigate('dashboard')} />;
-            case 'exam_details': return selectedExam ? <ExamPage exam={selectedExam} content={EXAM_CONTENT_MAP[selectedExam.id] || EXAM_CONTENT_MAP['10th_level']} subscriptionStatus={subscriptionStatus} onBack={() => handleNavigate('dashboard')} onStartTest={(t: any) => handleNavigate(`test/${encodeURIComponent(t.subject)}/${encodeURIComponent(t.topic)}/${t.questions}/${encodeURIComponent(t.title)}`)} onStartStudy={(t: string) => handleNavigate(`study_material/${encodeURIComponent(t)}`)} onNavigate={handleNavigate} onNavigateToUpgrade={() => handleNavigate('upgrade')} /> : <div className="p-20 text-center">Finding Exam Data...</div>;
+            case 'exam_details': return selectedExam ? <ExamPage exam={selectedExam} content={EXAM_CONTENT_MAP[selectedExam.id] || EXAM_CONTENT_MAP['10th_level']} subscriptionStatus={subscriptionStatus} onBack={() => handleNavigate('dashboard')} onStartTest={(t: any) => handleNavigate(`test/${encodeURIComponent(t.subject)}/${encodeURIComponent(t.topic)}/${t.questions}/${encodeURIComponent(t.title)}`)} onStartStudy={(t: string) => handleNavigate(`study_material/${encodeURIComponent(t)}`)} onNavigate={handleNavigate} onNavigateToUpgrade={() => handleNavigate('upgrade')} /> : <div className="p-20 text-center"><p className="font-bold mb-4">Exam not found.</p><button onClick={() => handleNavigate('dashboard')} className="bg-indigo-600 text-white font-black px-6 py-3 rounded-xl">Back to Dashboard</button></div>;
             case 'test': return activeTest ? <TestPage activeTest={activeTest} subscriptionStatus={subscriptionStatus} onTestComplete={(s, t, st, q, a) => { setTestResult({ score: s, total: t, stats: st, questions: q, answers: a }); handleNavigate('results'); }} onBack={() => window.history.back()} onNavigateToUpgrade={() => handleNavigate('upgrade')} /> : <div className="text-center p-20">Loading...</div>;
             case 'results': return testResult ? <TestResultPage score={testResult.score} total={testResult.total} stats={testResult.stats} questions={testResult.questions} answers={testResult.answers} onBackToPrevious={() => handleNavigate('dashboard')} /> : <Dashboard onNavigateToExam={e => handleNavigate(`exam_details/${e.id}`)} onNavigate={handleNavigate} onStartStudy={(t) => handleNavigate(`study_material/${encodeURIComponent(t)}`)} />;
             case 'bookstore': return <BookstorePage onBack={() => handleNavigate('dashboard')} />;
@@ -201,7 +214,7 @@ const App: React.FC = () => {
           }
         })()}
       </main>
-      {!isFullPage && <Footer onNavigate={handleNavigate as any} hitCount={hitCount} />}
+      {!isFullPage && <Footer onNavigate={handleNavigate as any} />}
     </div>
   );
 };

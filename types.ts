@@ -95,6 +95,7 @@ export interface ActiveTest {
   topic: string;
   isPro?: boolean;
   negativeMarking?: number;
+  durationMinutes?: number;
   examId?: string;
 }
 
