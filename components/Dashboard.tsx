@@ -11,6 +11,7 @@ import PscLiveWidget from './PscLiveWidget';
 import PracticeExamsWidget from './PracticeExamsWidget';
 import RotatingDailyWidget from './RotatingDailyWidget';
 import CalendarWidget from './CalendarWidget';
+import EffectivenessPanel from './EffectivenessPanel';
 import { categorizeExams } from '../lib/examUtils';
 import { SparklesIcon } from './icons/SparklesIcon';
 import { ChevronRightIcon } from './icons/ChevronRightIcon';
@@ -139,6 +140,8 @@ const Dashboard: React.FC<{ onNavigateToExam: (exam: Exam) => void; onNavigate: 
               ))}
           </div>
       </div>
+
+      <EffectivenessPanel onNavigate={onNavigate} onStartStudy={onStartStudy} />
 
       <div className="px-4"><WelcomeBar /></div>
 

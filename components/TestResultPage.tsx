@@ -11,6 +11,7 @@ import { CheckCircleIcon } from './icons/CheckCircleIcon';
 import { XCircleIcon } from './icons/XCircleIcon';
 import { SparklesIcon } from './icons/SparklesIcon';
 import AiDisclaimer from './AiDisclaimer';
+import { recordAttempt, loadAttempts, computeStats } from '../lib/progress';
 
 interface TestResultPageProps {
   score: number;
@@ -28,9 +29,21 @@ const TestResultPage: React.FC<TestResultPageProps> = ({ score, total, stats, qu
   const [showReview, setShowReview] = useState(false);
   const percentage = Math.round((score / total) * 100);
   
+  const [shared, setShared] = useState('');
   useEffect(() => {
     saveTestResult({ userId: user?.id, userEmail: user?.primaryEmailAddress?.emailAddress, testTitle, score, total });
-  }, [user, score, total, testTitle]);
+    recordAttempt({ title: testTitle, score, total, correct: stats?.correct || 0, wrong: stats?.wrong || 0, skipped: stats?.skipped || 0 }, questions, answers);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const shareResult = async () => {
+    const streak = computeStats(loadAttempts()).streak;
+    const text = `🎯 Kerala PSC Mock Test Result\n${testTitle}\nScore: ${score}/${total} (${percentage}%)\n✅ Correct: ${stats?.correct || 0} ❌ Wrong: ${stats?.wrong || 0}\n🔥 Streak: ${streak} days\nNormal / OMR mode-ൽ സൗജന്യമായി പരിശീലിക്കൂ: https://exams.pscguidancekerala.com`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'PSC Guidance Kerala Result', text }); setShared('Shared ✅'); }
+      else { await navigator.clipboard.writeText(text); setShared('Copied ✅ WhatsApp-ൽ paste ചെയ്യൂ'); }
+    } catch { /* user cancelled */ }
+  };
 
   const getFeedback = () => {
     if (percentage >= 80) return { message: t('results.feedback.excellent'), color: "text-green-600" };
@@ -72,6 +85,8 @@ const TestResultPage: React.FC<TestResultPageProps> = ({ score, total, stats, qu
             <button onClick={() => setShowReview(!showReview)} className="flex-1 bg-white text-indigo-600 border-2 border-indigo-100 font-black py-4 rounded-2xl hover:bg-indigo-50 transition-all shadow-lg">{showReview ? 'Hide Review' : 'Review Answers'}</button>
             <button onClick={onBackToPrevious} className="flex-1 bg-slate-800 text-white font-black py-4 rounded-2xl hover:bg-slate-900 transition-all flex items-center justify-center space-x-2 shadow-xl"><ArrowPathIcon className="h-5 w-5" /><span>{t('test.backToPrevious')}</span></button>
         </div>
+        <button onClick={shareResult} className="w-full mt-4 bg-emerald-600 text-white font-black py-4 rounded-2xl hover:bg-emerald-700 transition-all shadow-xl">📲 Share Result (WhatsApp / Friends)</button>
+        {shared && <p className="font-black text-emerald-600 mt-2">{shared}</p>}
       </div>
 
       {showReview && questions && (
