@@ -6,10 +6,9 @@ import { useTranslation } from '../contexts/LanguageContext';
 
 interface FooterProps {
   onNavigate: (page: Page) => void;
-  hitCount?: number;
 }
 
-const Footer: React.FC<FooterProps> = ({ onNavigate, hitCount }) => {
+const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { t } = useTranslation();
 
   const footerLinks: { nameKey: string, target: Page }[] = [
@@ -58,6 +57,11 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, hitCount }) => {
           </div>
           <div>
             <h3 className="font-bold text-lg mb-2">{t('footer.socialTitle')}</h3>
+            <ul className="space-y-2 mb-4">
+              {[['PSC Guidance Kerala','https://pscguidancekerala.com'],['Exam Sampoorna','https://examsampoorna.com'],['Olympiad Sampoorna','https://olympiadsampoorna.com'],['Vartha Keralam','https://vaarthakeralam.blogspot.com']].map(([name,url]) => (
+                <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-white text-sm transition">{name}</a></li>
+              ))}
+            </ul>
             <a 
               href={facebookUrl}
               target="_blank"
@@ -73,14 +77,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, hitCount }) => {
             <p className="text-xs text-slate-500">
               &copy; {new Date().getFullYear()} {t('app.title')} | {t('footer.copyright')}
             </p>
-            {hitCount !== undefined && (
-              <div className="flex items-center space-x-2 bg-slate-900/50 px-4 py-1.5 rounded-full border border-slate-700/50 shadow-inner">
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Visitors</span>
-                <span className="text-xs font-black text-indigo-400 font-mono tracking-tighter">
-                  {String(hitCount).padStart(6, '0')}
-                </span>
-              </div>
-            )}
         </div>
       </div>
     </footer>

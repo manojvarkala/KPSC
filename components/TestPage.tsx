@@ -25,7 +25,8 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<UserAnswers>({});
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(activeTest.questionsCount * 45); 
+  // 1 minute per question for practice (50 Q = 50 min); mocks use their listed duration.
+  const [timeLeft, setTimeLeft] = useState((activeTest.durationMinutes ?? activeTest.questionsCount) * 60); 
   const [questionTimeLeft, setQuestionTimeLeft] = useState(QUESTION_TIME_LIMIT);
 
   const isFullMock = activeTest.questionsCount >= 100;
@@ -33,7 +34,7 @@ const TestPage: React.FC<TestPageProps> = ({ activeTest, subscriptionStatus, onT
 
   useEffect(() => {
       if (isFullMock) {
-          setTimeLeft(75 * 60); 
+          setTimeLeft((activeTest.durationMinutes ?? 90) * 60);
       }
   }, [isFullMock]);
 

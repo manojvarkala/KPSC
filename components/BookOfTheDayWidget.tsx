@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { normalizeAmazonLink } from '../lib/amazon';
 import { getBooks } from '../services/pscDataService';
 import type { Book } from '../types';
 import { BookOpenIcon } from './icons/BookOpenIcon';
@@ -65,7 +66,7 @@ const BookOfTheDayWidget: React.FC = () => {
                     <h5 className="font-black text-slate-800 leading-tight line-clamp-2">{book.title}</h5>
                     <p className="text-xs font-bold text-slate-400 mt-1">{book.author}</p>
                     <a 
-                      href={book.amazonLink} 
+                      href={normalizeAmazonLink(book.amazonLink)} 
                       target="_blank" 
                       rel="noopener noreferrer sponsored" 
                       className="inline-block mt-4 text-xs text-center bg-indigo-600 text-white font-black px-4 py-2 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100"

@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { normalizeAmazonLink } from '../lib/amazon';
 import { getBooks } from '../services/pscDataService';
 import type { Book } from '../types';
 import { BookOpenIcon } from './icons/BookOpenIcon';
@@ -21,7 +22,7 @@ const BookItem: React.FC<{ book: Book }> = ({ book }) => {
                 <h3 className="font-bold text-slate-800 line-clamp-2">{book.title}</h3>
                 <p className="text-sm text-slate-500">{book.author}</p>
                 <a 
-                    href={book.amazonLink}
+                    href={normalizeAmazonLink(book.amazonLink)}
                     target="_blank"
                     rel="noopener noreferrer sponsored"
                     className="inline-block mt-2 text-sm text-center bg-indigo-600 text-white font-bold px-3 py-1 rounded-md hover:bg-indigo-700 transition duration-200"
