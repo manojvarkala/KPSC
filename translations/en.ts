@@ -52,6 +52,7 @@ export const translations = {
     sitemap: "Sitemap",
     adminPanel: "Admin Panel",
     feedback: "Feedback",
+    pricing: "Premium Plan",
     disclaimer: "AI Disclaimer"
   },
   flashCards: {
@@ -106,7 +107,11 @@ export const translations = {
       CulturalSubjects: "Cultural Subjects",
       Live: "New Notifications",
       practiceExams: "Practice Exams (Subject-wise)",
-      mockTests: "Mock Tests (Preliminary & Main Models)"
+      mockTests: "Mock Tests (Preliminary & Main Models)",
+      Engineering: "Engineering", Health: "Health", Language: "Language", Library: "Library",
+      Mathematics: "Mathematics", PSC: "PSC", Science: "Science", Social: "Social",
+      KPSC: "Kerala PSC", "Degree Level": "Degree Level", "12th Level": "12th Level",
+      "10th Level": "10th Level", "Cultural Subjects": "Cultural Subjects", "OMR Question": "OMR Questions"
     },
     notifications: {
         title: "Latest Notifications",
@@ -164,6 +169,9 @@ export const translations = {
     disclosure: "Affiliate Disclosure",
     disclaimer: "AI Disclaimer"
   },
+  test: { previous: "Previous", next: "Next", backToPrevious: "Back to Previous" },
+  quiz_home: { subtitle: "Subject-wise practice exams." },
+  bookOfTheDay: { title: "Book of the Day" },
   examPage: {
     recommendedBooks: "Recommended Books",
     topicPractice: "Topic-wise Practice",

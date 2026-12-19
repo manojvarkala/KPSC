@@ -109,7 +109,11 @@ export const translations = {
       CulturalSubjects: "സാംസ്കാരിക വിഷയങ്ങൾ",
       Live: "പുതിയ അറിയിപ്പുകൾ",
       practiceExams: "പ്രാക്ടീസ് പരീക്ഷകൾ (വിഷയങ്ങൾ അനുസരിച്ച്)",
-      mockTests: "മോക്ക് ടെസ്റ്റുകൾ (പ്രിലിമിനറി & മെയിൻ മോഡലുകൾ)"
+      mockTests: "മോക്ക് ടെസ്റ്റുകൾ (പ്രിലിമിനറി & മെയിൻ മോഡലുകൾ)",
+      Engineering: "എഞ്ചിനീയറിംഗ്", Health: "ആരോഗ്യം", Language: "ഭാഷ", Library: "ലൈബ്രറി",
+      Mathematics: "ഗണിതം", PSC: "PSC", Science: "ശാസ്ത്രം", Social: "സാമൂഹികം",
+      KPSC: "കേരള PSC", "Degree Level": "ഡിഗ്രി ലെവൽ", "12th Level": "പ്ലസ് ടു ലെവൽ",
+      "10th Level": "പത്താം ക്ലാസ് ലെവൽ", "Cultural Subjects": "സാംസ്കാരിക വിഷയങ്ങൾ", "OMR Question": "OMR ചോദ്യങ്ങൾ"
     },
     notifications: {
         title: "പുതിയ അറിയിപ്പുകൾ",
@@ -163,6 +167,10 @@ export const translations = {
     disclosure: "അഫിലിയേറ്റ് വെളിപ്പെടുത്തൽ",
     disclaimer: "AI ഡിസ്ക്ലൈമർ"
   },
+  test: { previous: "മുമ്പത്തേത്", next: "അടുത്തത്", backToPrevious: "മുമ്പത്തേതിലേക്ക് മടങ്ങുക" },
+  quiz_home: { subtitle: "വിഷയങ്ങൾ തിരിച്ചുള്ള പ്രാക്ടീസ് പരീക്ഷകൾ." },
+  bookOfTheDay: { title: "ഇന്നത്തെ പുസ്തകം" },
+  pscLive: { title: "PSC ലൈവ് അപ്‌ഡേറ്റുകൾ", subtitle: "ഏറ്റവും പുതിയ റാങ്ക് ലിസ്റ്റുകളും അറിയിപ്പുകളും." },
   examPage: {
     recommendedBooks: "ശുപാർശ ചെയ്യുന്ന പുസ്തകങ്ങൾ",
     topicPractice: "വിഷയങ്ങൾ തിരിച്ചുള്ള പരിശീലനം",
