@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { normalizeAmazonLink, AMAZON_LINKS } from '../../lib/amazon';
 import type { Book } from '../../types';
 import { ChevronLeftIcon } from '../icons/ChevronLeftIcon';
 import { useTranslation } from '../../contexts/LanguageContext';
@@ -33,11 +34,7 @@ const BookCard: React.FC<{ book: Book }> = ({ book }) => {
                     <h3 className="text-lg font-black text-slate-800 leading-tight line-clamp-2 min-h-[3rem]">{book.title}</h3>
                     <p className="text-sm text-slate-500 mt-1 font-medium">{book.author}</p>
                 </div>
-                <div className="mt-2 flex items-center space-x-1">
-                    {[1,2,3,4,5].map(i => <StarIcon key={i} className="h-3 w-3 text-yellow-500 fill-current" />)}
-                    <span className="text-[10px] text-slate-400 font-bold ml-1">(4.8/5)</span>
-                </div>
-                <a href={book.amazonLink} target="_blank" rel="noopener noreferrer sponsored" className="mt-6 w-full flex items-center justify-center space-x-2 bg-indigo-600 text-white font-black py-3.5 rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all active:scale-95">
+                <a href={normalizeAmazonLink(book.amazonLink)} target="_blank" rel="noopener noreferrer sponsored" className="mt-6 w-full flex items-center justify-center space-x-2 bg-indigo-600 text-white font-black py-3.5 rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all active:scale-95">
                     <span>{t('bookstore.buyOnAmazon')}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-4M17 16l4-4m0 0l-4-4m4 4H7" /></svg>
                 </a>
@@ -131,6 +128,11 @@ const BookstorePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         </div>
       </div>
       
+      <div className="mb-10 flex flex-wrap items-center gap-3">
+        <span className="font-black text-sm text-slate-600">Shop on:</span>
+        {AMAZON_LINKS.map(l => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer sponsored nofollow" className="px-5 py-2.5 rounded-full bg-amber-400 text-slate-900 font-black text-sm hover:bg-amber-300">{l.label}</a>)}
+        <p className="w-full text-xs text-slate-400">{t('bookstore.disclosure')}</p>
+      </div>
       {error && <div className="text-center text-red-500 bg-red-50 p-10 rounded-3xl border border-red-100 shadow-sm">{error}</div>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-10">
