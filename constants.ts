@@ -12,6 +12,7 @@ import { ScaleIcon } from './components/icons/ScaleIcon';
 import { ClipboardListIcon } from './components/icons/ClipboardListIcon';
 import { Cog6ToothIcon } from './components/icons/Cog6ToothIcon';
 import { WrenchScrewdriverIcon } from './components/icons/WrenchScrewdriverIcon';
+import { SparklesIcon } from './components/icons/SparklesIcon';
 
 export const EXAMS_DATA: Exam[] = [
   { id: 'ldc_lgs', title: { ml: 'LDC / LGS (എൽ.ഡി.സി / എൽ.ജി.എസ്) 2026', en: 'LDC / LGS' }, description: { ml: 'പത്താം ക്ലാസ്സ് യോഗ്യതയുള്ള പ്രധാന പരീക്ഷകൾ.', en: 'Major exams for 10th level qualification.' }, icon: React.createElement(BookOpenIcon, { className: "h-8 w-8" }), category: 'General', level: 'Preliminary' },
