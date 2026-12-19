@@ -120,11 +120,12 @@ const Dashboard: React.FC<{ onNavigateToExam: (exam: Exam) => void; onNavigate: 
       <div className="px-4"><NewsTicker /></div>
       
       <div className="px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {[
                   { id: 'flash_cards', label: 'Flashcards', icon: SparklesIcon, color: 'bg-rose-50 text-rose-600 border-rose-100' },
                   { id: 'quiz_home', label: 'Daily Quiz', icon: BeakerIcon, color: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
                   { id: 'mock_test_home', label: 'Mock Tests', icon: ClipboardListIcon, color: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+                  { id: 'omr_test', label: 'OMR Exam', icon: ClipboardListIcon, color: 'bg-rose-50 text-rose-600 border-rose-100' },
                   { id: 'exam_calendar', label: 'Calendar', icon: CalendarDaysIcon, color: 'bg-amber-50 text-amber-600 border-amber-100' }
               ].map(action => (
                   <button 
