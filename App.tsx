@@ -16,6 +16,7 @@ import BookstorePage from './components/pages/BookstorePage';
 import ExamCalendarPage from './components/pages/ExamCalendarPage';
 import PracticeExamsHomePage from './components/pages/PracticeExamsHomePage';
 import MockTestHomePage from './components/pages/MockTestHomePage';
+import OmrTestPage from './components/pages/OmrTestPage';
 import UpgradePage from './components/pages/UpgradePage';
 import PscLiveUpdatesPage from './components/pages/PscLiveUpdatesPage';
 import PreviousPapersPage from './components/pages/PreviousPapersPage';
@@ -129,7 +130,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const titles: Record<string, string> = {
       dashboard: 'കേരള PSC ഗുരു | Kerala PSC Guru — Mock Tests & Practice',
-      bookstore: 'Bookstore | Kerala PSC Guru', mock_test_home: 'Mock Tests | Kerala PSC Guru',
+      bookstore: 'Bookstore | Kerala PSC Guru', mock_test_home: 'Mock Tests | Kerala PSC Guru', omr_test: 'OMR Exam Practice | Kerala PSC Guru',
       quiz_home: 'Practice Exams | Kerala PSC Guru', exam_calendar: 'Exam Calendar | Kerala PSC Guru',
       current_affairs: 'Current Affairs | Kerala PSC Guru', gk: 'General Knowledge | Kerala PSC Guru',
       flash_cards: 'Flash Cards | Kerala PSC Guru', previous_papers: 'Previous Papers | Kerala PSC Guru',
@@ -193,6 +194,7 @@ const App: React.FC = () => {
             case 'results': return testResult ? <TestResultPage score={testResult.score} total={testResult.total} stats={testResult.stats} questions={testResult.questions} answers={testResult.answers} onBackToPrevious={() => handleNavigate('dashboard')} /> : <Dashboard onNavigateToExam={e => handleNavigate(`exam_details/${e.id}`)} onNavigate={handleNavigate} onStartStudy={(t) => handleNavigate(`study_material/${encodeURIComponent(t)}`)} />;
             case 'bookstore': return <BookstorePage onBack={() => handleNavigate('dashboard')} />;
             case 'quiz_home': return <PracticeExamsHomePage onBack={() => handleNavigate('dashboard')} onStartPractice={(exam) => handleNavigate(`test/${encodeURIComponent(exam.category || 'General')}/${encodeURIComponent(exam.title.en)}/20/${encodeURIComponent(exam.title.ml)}`)} />;
+            case 'omr_test': return <OmrTestPage onBack={() => handleNavigate('dashboard')} />;
             case 'mock_test_home': return <MockTestHomePage onBack={() => handleNavigate('dashboard')} onStartTest={(t) => handleNavigate(`test/mock/${t.id}`)} />;
             case 'psc_live_updates': return <PscLiveUpdatesPage onBack={() => handleNavigate('dashboard')} />;
             case 'previous_papers': return <PreviousPapersPage onBack={() => handleNavigate('dashboard')} />;
