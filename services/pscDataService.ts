@@ -131,7 +131,7 @@ export const getExamSyllabus = async (examId: string): Promise<PracticeTest[]> =
         const res = await fetchWithTimeout(`/api/data?type=syllabus&examId=${cleanId}`);
         if (res.ok) {
             const data = await res.json();
-            return Array.isArray(data) && data.length > 0 ? data : fallback;
+            const rows = Array.isArray(data) ? data.map((r: any) => Array.isArray(r) ? { id: String(r[0] ?? ''), exam_id: r[1], title: r[2], questions: Number(r[3]) || 10, duration: Number(r[4]) || 10, subject: r[5], topic: r[6] } : r).filter((r: any) => r && r.title && r.subject && r.topic && (!r.exam_id || String(r.exam_id).trim().toLowerCase() === cleanId)) : []; return rows.length > 0 ? rows : fallback;
         }
     } catch (e) {}
     return fallback;

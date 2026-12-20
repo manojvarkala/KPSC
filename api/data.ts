@@ -154,7 +154,7 @@ export default async function handler(req: any, res: any) {
                     };
                  }).sort(() => 0.5 - Math.random()));
             }
-            return res.status(200).json(paginatedRows);
+            if (tType === 'syllabus') { const wanted = String(examId || '').trim().toLowerCase(); const syllabusRows = allRows.filter((r: any) => Array.isArray(r) && r[2] && r[5] && r[6] && (!wanted || String(r[1] || '').trim().toLowerCase() === wanted)).map((r: any) => ({ id: String(r[0] ?? ''), exam_id: r[1], title: r[2], questions: Number(r[3]) || 10, duration: Number(r[4]) || 10, subject: r[5], topic: r[6] })); return res.status(200).json(syllabusRows); } return res.status(200).json(paginatedRows);
         } catch (sheetErr: any) {
             return res.status(200).json([]);
         }
