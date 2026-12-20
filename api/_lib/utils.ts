@@ -64,7 +64,7 @@ export const smartParseOptions = (raw: any): string[] => {
     const unwrap = (val: any): any => {
         if (Array.isArray(val)) {
             // If it's an array with one string that looks like a stringified array, unwrap it
-            if (val.length === 1 && typeof val[0] === 'string' && (val[0].trim().startsWith('[') || val[0].trim().startsWith('"['))) {
+            if (val.length === 1 && typeof val[0] === 'string') {
                 return unwrap(val[0]);
             }
             return val;
@@ -83,12 +83,12 @@ export const smartParseOptions = (raw: any): string[] => {
                     return unwrap(parsed);
                 } catch (e) {
                     // If JSON.parse fails, try a manual split if it looks like a pipe-separated list
-                    if (trimmed.includes('|')) return trimmed.split('|').map(s => s.trim());
+                    const cleanOpt = (s: string) => s.trim().replace(/^[\[\{\"\']+|[\]\}\"\']+$/g, '').replace(/^(?:\(?[A-Da-d1-4]\)|[A-Da-d1-4][\.\)\:\-])\s+/, '').trim(); const labelled = trimmed.split(/\s*(?:^|\s)(?:\(?[A-Da-d1-4]\)|[A-Da-d1-4][\.\)])\s+/).map(cleanOpt).filter(Boolean); if (labelled.length >= 3 && labelled.length <= 5 && /[A-Da-d1-4][\.\)]/.test(trimmed)) return labelled; for (const sep of [/\s*\|\s*/, /\s*;\s*/, /\s*\n\s*/, /\s*,\s+/, /\s*,\s*/]) { const parts = trimmed.replace(/^[\[\{]|[\]\}]$/g, '').split(sep).map(cleanOpt).filter(Boolean); if (parts.length >= 3 && parts.length <= 5) return parts; }
                     return trimmed;
                 }
             }
             // Handle pipe-separated strings
-            if (trimmed.includes('|')) return trimmed.split('|').map(s => s.trim());
+            const cleanOpt = (s: string) => s.trim().replace(/^[\[\{\"\']+|[\]\}\"\']+$/g, '').replace(/^(?:\(?[A-Da-d1-4]\)|[A-Da-d1-4][\.\)\:\-])\s+/, '').trim(); const labelled = trimmed.split(/\s*(?:^|\s)(?:\(?[A-Da-d1-4]\)|[A-Da-d1-4][\.\)])\s+/).map(cleanOpt).filter(Boolean); if (labelled.length >= 3 && labelled.length <= 5 && /[A-Da-d1-4][\.\)]/.test(trimmed)) return labelled; for (const sep of [/\s*\|\s*/, /\s*;\s*/, /\s*\n\s*/, /\s*,\s+/, /\s*,\s*/]) { const parts = trimmed.replace(/^[\[\{]|[\]\}]$/g, '').split(sep).map(cleanOpt).filter(Boolean); if (parts.length >= 3 && parts.length <= 5) return parts; }
         }
         return val;
     };
